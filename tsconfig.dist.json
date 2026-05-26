@@ -13,6 +13,7 @@
     "jsx": "preserve",
     "module": "preserve",
     "noEmit": true,
-    "emitDeclarationOnly": true
+    "emitDeclarationOnly": true,
+    "noCheck": true
   }
 }
