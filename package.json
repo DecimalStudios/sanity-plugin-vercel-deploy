@@ -1,8 +1,8 @@
 {
-  "name": "sanity-plugin-vercel-deploy",
-  "version": "4.0.0",
+  "name": "@decimalstudios/sanity-plugin-vercel-deploy",
+  "version": "5.0.0",
   "type": "module",
-  "description": "Trigger Vercel Deploy Hooks from your Sanity Studio",
+  "description": "Trigger Vercel Deploy Hooks from your Sanity Studio (Sanity v5 fork)",
   "keywords": [
     "sanity",
     "sanity-plugin",
@@ -10,16 +10,22 @@
     "deploy",
     "webhook"
   ],
-  "homepage": "https://github.com/ndimatteo/sanity-plugin-vercel-deploy#readme",
+  "homepage": "https://github.com/decimalstudios/sanity-plugin-vercel-deploy#readme",
   "bugs": {
-    "url": "https://github.com/ndimatteo/sanity-plugin-vercel-deploy/issues"
+    "url": "https://github.com/decimalstudios/sanity-plugin-vercel-deploy/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/ndimatteo/sanity-plugin-vercel-deploy.git"
+    "url": "git+https://github.com/decimalstudios/sanity-plugin-vercel-deploy.git"
   },
   "license": "MIT",
-  "author": "Nick DiMatteo <hello@nickdimatteo.com>",
+  "author": "Florent Biffi <florent.biffi@gmail.com>",
+  "contributors": [
+    "Nick DiMatteo <hello@nickdimatteo.com> (original author)"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -47,34 +53,33 @@
     "watch": "pkg-utils watch --strict"
   },
   "dependencies": {
-    "@sanity/icons": "^3.7.0",
-    "@sanity/incompatible-plugin": "^1.0.4",
-    "@sanity/ui": "^2.15.13",
+    "@sanity/icons": "^3.7.4",
+    "@sanity/incompatible-plugin": "^1.0.5",
+    "@sanity/ui": "^3.2.0",
     "@sanity/uuid": "^3.0.2",
-    "axios": "^1.8.4",
-    "prop-types": "^15.7.2",
-    "spacetime": "^7.9.0",
-    "swr": "^2.3.3"
+    "axios": "^1.16.1",
+    "spacetime": "^7.12.0",
+    "swr": "^2.4.1"
   },
   "devDependencies": {
-    "@sanity/eslint-config-studio": "^5.0.2",
-    "@sanity/pkg-utils": "^7.2.2",
-    "@sanity/plugin-kit": "^4.0.19",
-    "@types/react": "^19.1.0",
-    "@typescript-eslint/eslint-plugin": "^8.29.1",
-    "@typescript-eslint/parser": "^8.29.1",
+    "@sanity/eslint-config-studio": "^6.0.0",
+    "@sanity/pkg-utils": "^10.5.0",
+    "@sanity/plugin-kit": "^4.0.20",
+    "@types/react": "^19.2.15",
+    "@typescript-eslint/eslint-plugin": "^8.60.0",
+    "@typescript-eslint/parser": "^8.60.0",
     "eslint": "^9.24.0",
-    "eslint-config-prettier": "^10.1.2",
-    "eslint-plugin-prettier": "^5.2.6",
-    "eslint-plugin-react": "^7.32.1",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "prettier": "^3.5.3",
-    "prettier-plugin-packagejson": "^2.4.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-is": "^19.1.0",
-    "sanity": "^3.2.5",
-    "styled-components": "^6.1.17",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.8.3",
+    "prettier-plugin-packagejson": "^3.0.2",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "react-is": "^19.2.6",
+    "sanity": "^5.26.0",
+    "styled-components": "^6.4.2",
     "typescript": "^5.8.3"
   },
   "sanityPlugin": {
@@ -84,7 +89,7 @@
   },
   "peerDependencies": {
     "react": "^19.1.0",
-    "sanity": "^3"
+    "sanity": "^5"
   },
   "engines": {
     "node": ">=18"

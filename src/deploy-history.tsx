@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import useSWR from 'swr'
 import spacetime from 'spacetime'
 
@@ -22,19 +22,17 @@ import DeployStatus from './deploy-status'
 
 import type { VercelDeployment, SanityVercelDeployment } from './types'
 
-interface DeployHistoryProps
-  extends Omit<
-    SanityVercelDeployment,
-    '_id' | '_type' | 'name' | 'disableDeleteAction'
-  > {}
+type DeployHistoryProps = Omit<
+  SanityVercelDeployment,
+  '_id' | '_type' | 'name' | 'disableDeleteAction'
+>
+
 const DeployHistory: React.FC<DeployHistoryProps> = ({
   url,
   project,
   team,
   accessToken,
 }) => {
-  const [loading, setIsLoading] = useState(false)
-
   const deployHookId = url?.split('/').pop()?.split('?').shift()
 
   const {

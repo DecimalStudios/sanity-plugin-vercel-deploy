@@ -1,9 +1,3 @@
-> 🇵🇸 **Statement of Solidarity** 🇵🇸<br /> I stand in unwavering support of the Palestinian people and their right to freedom, safety, and self-determination.
-
-> 🚫 I do not support Vercel or its leadership — whose public actions and statements have aligned with the oppression and genocide of Palestinians. **As a result, this plugin is no longer maintained and will not receive future updates or support.**
-
-> ✊ This plugin remains available for legacy use, but I encourage all users to explore alternative hosting platforms that better align with human rights and ethical responsibility.
-
 <h3 align="center">
   <img src="https://assets.vercel.com/image/upload/v1588805858/repositories/vercel/logo.png" height="40">
   <br />
@@ -14,6 +8,8 @@
 ✨ One-click deploys ✨ LIVE status updates ✨ Automatic configuration ✨
 </p>
 
+> Fork of [`sanity-plugin-vercel-deploy`](https://github.com/ndimatteo/sanity-plugin-vercel-deploy) by [Nick DiMatteo](https://github.com/ndimatteo), updated for **Sanity Studio v5**, `@sanity/ui` v3, React 19, and modernized hooks/types.
+
 ![sanity-plugin-vercel-deploy-v4](https://cdn.sanity.io/images/5ngo93jw/production/51e176d24e118b356a6f628658f9b23cdb5fe382-3318x2072.png)
 
 <br />
@@ -21,12 +17,12 @@
 ## 🔌 Install
 
 ```sh
-yarn add sanity-plugin-vercel-deploy
-# or npm
-npm i sanity-plugin-vercel-deploy
+npm i @decimalstudios/sanity-plugin-vercel-deploy
+# or yarn
+yarn add @decimalstudios/sanity-plugin-vercel-deploy
 ```
 
-> **Warning** <br />This is a **Sanity Studio V3** plugin. For the V2 version, please refer to the [studio-v2 branch](https://github.com/ndimatteo/sanity-plugin-vercel-deploy/tree/studio-v2).
+> **Requires** Sanity Studio **v5** and React **19**. For Studio v3, use the [original plugin](https://github.com/ndimatteo/sanity-plugin-vercel-deploy).
 
 <br />
 
@@ -35,7 +31,7 @@ npm i sanity-plugin-vercel-deploy
 ```ts
 // `sanity.config.ts` / `sanity.config.js`:
 import { defineConfig } from 'sanity'
-import { vercelDeployTool } from 'sanity-plugin-vercel-deploy'
+import { vercelDeployTool } from '@decimalstudios/sanity-plugin-vercel-deploy'
 
 export default defineConfig({
   // ...
@@ -118,7 +114,3 @@ on how to run this plugin with hotreload in the studio.
 ## 🤝 License
 
 ### MIT
-
-> [nickdimatteo.com](https://nickdimatteo.com) &nbsp;&middot;&nbsp;
-> Github [@ndimatteo](https://github.com/ndimatteo) &nbsp;&middot;&nbsp;
-> Instagram [@ndimatteo](https://instagram.com/ndimatteo)

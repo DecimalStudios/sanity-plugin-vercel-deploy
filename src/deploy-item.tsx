@@ -25,7 +25,6 @@ import {
   MenuButton,
   MenuDivider,
   MenuItem,
-  Popover,
   Stack,
   Text,
   Tooltip,
@@ -69,7 +68,7 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
 
   // form field states
   const [pendingProject, setPendingProject] = useState<PendingProject>(
-    INITIAL_PENDING_PROJECT
+    INITIAL_PENDING_PROJECT,
   )
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -97,7 +96,7 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
         setErrorMessage(err.response?.data?.error?.message)
         setIsLoading(false)
       },
-    }
+    },
   )
 
   const { data: deploymentData } = useSWR(
@@ -119,14 +118,14 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
         setErrorMessage(err.response?.data?.error?.message)
         setIsLoading(false)
       },
-    }
+    },
   )
 
   const foundDeployHook = projectData?.link?.deployHooks?.find(
-    (hook: any) => hook.id === deployHookId
+    (hook: any) => hook.id === deployHookId,
   )
 
-  const onDeploy = (_name: string, _url: string) => {
+  const onDeploy = (deploymentName: string) => {
     setStatus('INITIATED')
     setDeploying(true)
     setTimestamp(null)
@@ -138,7 +137,7 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
         toast.push({
           status: 'success',
           title: 'Success!',
-          description: `Triggered Deployment: ${_name}`,
+          description: `Triggered Deployment: ${deploymentName}`,
         })
       })
       .catch((err) => {
@@ -174,16 +173,34 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
           title: `Successfully canceled deployment`,
         })
       })
+      .catch((err) => {
+        setIsLoading(false)
+        toast.push({
+          status: 'error',
+          title: 'Cancel Failed.',
+          description: `${err}`,
+        })
+      })
   }
 
-  const onDelete = (_name: string, id: string) => {
+  const onDelete = (deploymentName: string, id: string) => {
     setIsLoading(true)
-    client.delete(id).then(() => {
-      toast.push({
-        status: 'success',
-        title: `Successfully deleted deployment: ${_name}`,
+    client
+      .delete(id)
+      .then(() => {
+        toast.push({
+          status: 'success',
+          title: `Successfully deleted deployment: ${deploymentName}`,
+        })
       })
-    })
+      .catch((err) => {
+        setIsLoading(false)
+        toast.push({
+          status: 'error',
+          title: 'Delete Failed.',
+          description: `${err}`,
+        })
+      })
   }
 
   const onEdit = () => {
@@ -208,7 +225,7 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
       try {
         const team = await getTeamById(
           pendingProject.teamId,
-          pendingProject.accessToken
+          pendingProject.accessToken,
         )
 
         if (!team?.data?.id) {
@@ -236,7 +253,7 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
       const project = await getProjectById(
         pendingProject.projectId,
         pendingProject.accessToken,
-        pendingProject.teamId
+        pendingProject.teamId,
       )
 
       if (!project?.data?.id) {
@@ -286,75 +303,54 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
         setIsEditOpen(false)
         setIsSubmitting(false)
       })
-  }, [pendingProject, client])
+      .catch((err) => {
+        setIsSubmitting(false)
+        toast.push({
+          status: 'error',
+          title: 'Update Failed.',
+          description: `${err}`,
+        })
+      })
+  }, [pendingProject, client, _id, toast])
 
   // set status when new deployment data comes in
   useEffect(() => {
-    let isSubscribed = true
+    if (!deploymentData?.deployments) return
 
-    if (deploymentData?.deployments && isSubscribed) {
-      const latestDeployment = deploymentData.deployments[0]
+    const latestDeployment = deploymentData.deployments[0]
+    setStatus(latestDeployment?.state || 'READY')
 
-      setStatus(latestDeployment?.state || 'READY')
-
-      if (latestDeployment?.created) {
-        setTimestamp(latestDeployment?.created)
-      }
-
-      setIsLoading(false)
+    if (latestDeployment?.created) {
+      setTimestamp(latestDeployment.created)
     }
 
-    return () => {
-      isSubscribed = false
-    }
+    setIsLoading(false)
   }, [deploymentData])
 
   // update deploy state after status is updated
   useEffect(() => {
-    let isSubscribed = true
-
-    if (isSubscribed) {
-      if (status === 'READY' || status === 'ERROR' || status === 'CANCELED') {
-        setDeploying(false)
-      } else if (status === 'BUILDING' || status === 'INITIATED') {
-        setDeploying(true)
-      }
-    }
-
-    return () => {
-      isSubscribed = false
+    if (status === 'READY' || status === 'ERROR' || status === 'CANCELED') {
+      setDeploying(false)
+    } else if (status === 'BUILDING' || status === 'INITIATED') {
+      setDeploying(true)
     }
   }, [status])
 
   // build time ticker
-  const tick = (_timestamp: string | null) => {
-    if (_timestamp) {
-      setBuildTime(spacetime.now().since(spacetime(_timestamp)).rounded)
-    }
-  }
-
   useEffect(() => {
-    let isTicking = true
+    if (!isDeploying || !timestamp) return
+
     const timer = setInterval(() => {
-      if (isTicking && isDeploying) {
-        tick(timestamp)
-      }
+      setBuildTime(spacetime.now().since(spacetime(timestamp)).rounded)
     }, 1000)
 
-    if (!isDeploying) {
-      clearInterval(timer)
-    }
-
-    return () => {
-      isTicking = false
-      clearInterval(timer)
-    }
+    return () => clearInterval(timer)
   }, [timestamp, isDeploying])
 
   return (
-    <Stack space={5}>
+    <Stack gap={5}>
       <Flex wrap="nowrap" align="flex-start">
-        <Stack space={2} flex={1}>
+        <Stack gap={2} flex={1}>
           <Flex wrap="wrap" align="center" gap={1}>
             <Box marginRight={1}>
               <Heading as="h2" size={1}>
@@ -475,7 +471,7 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
               }
               mode="ghost"
               fontSize={0}
-              space={3}
+              gap={3}
               paddingX={2}
               paddingY={2}
               disabled={projectIsLoading}
@@ -572,7 +568,9 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
           <Tooltip
             content={
               <Text muted size={1}>
-                {spacetime(timestamp).format('nice-full')}
+                {timestamp
+                  ? spacetime(timestamp).format('nice-full')
+                  : 'No deployment yet'}
               </Text>
             }
             animate
@@ -638,7 +636,7 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
             tone="positive"
             disabled={isDeploying || isLoading}
             loading={isDeploying || isLoading}
-            onClick={() => onDeploy(name, url)}
+            onClick={() => onDeploy(name)}
             paddingX={[4]}
             paddingY={[3]}
             radius={3}
@@ -694,7 +692,7 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
           width={1}
           footer={
             <Box padding={3}>
-              <Grid columns={2} gap={3}>
+              <Grid gridTemplateColumns={2} gap={3}>
                 <Button
                   padding={3}
                   mode="ghost"
@@ -712,7 +710,7 @@ const DeployItem = ({ deployment, isLocked }: DeployItemProps) => {
             </Box>
           }
         >
-          <Stack space={4} padding={4}>
+          <Stack gap={4} padding={4}>
             <Text weight="medium">
               Are you sure you want to delete this Project Deployment:{' '}
               <strong>{name}</strong>?

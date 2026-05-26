@@ -10,8 +10,8 @@ import {
   Text,
   TextInput,
 } from '@sanity/ui'
-import { FormField } from 'sanity'
 
+import Field from './field'
 import type { PendingProject } from './types'
 
 type Props = {
@@ -51,7 +51,7 @@ const DeployDialogForm = ({
       onClose={onClose}
       footer={
         <Box padding={3}>
-          <Grid columns={2} gap={3}>
+          <Grid gridTemplateColumns={2} gap={3}>
             <Button padding={3} mode="ghost" text="Cancel" onClick={onClose} />
             <Button
               padding={3}
@@ -71,8 +71,8 @@ const DeployDialogForm = ({
       }
     >
       <Box padding={4}>
-        <Stack space={4}>
-          <FormField
+        <Stack gap={4}>
+          <Field
             title="Display Name (internal use only)"
             description={
               <>
@@ -84,42 +84,45 @@ const DeployDialogForm = ({
             <TextInput
               type="text"
               value={values.name}
-              onChange={(e) => {
-                const name = (e.target as HTMLInputElement).value
-                setValues((prev) => ({ ...prev, name }))
-              }}
+              onChange={(e) =>
+                setValues((prev) => ({ ...prev, name: e.currentTarget.value }))
+              }
             />
-          </FormField>
+          </Field>
 
-          <FormField
+          <Field
             title="Project ID"
             description={`Vercel Project: Settings → General → "Project ID"`}
           >
             <TextInput
               type="text"
               value={values.projectId}
-              onChange={(e) => {
-                const projectId = (e.target as HTMLInputElement).value
-                setValues((prev) => ({ ...prev, projectId }))
-              }}
+              onChange={(e) =>
+                setValues((prev) => ({
+                  ...prev,
+                  projectId: e.currentTarget.value,
+                }))
+              }
             />
-          </FormField>
+          </Field>
 
-          <FormField
+          <Field
             title="Team ID"
             description={`Required for projects under a Vercel Team: Settings → General → "Team ID"`}
           >
             <TextInput
               type="text"
               value={values.teamId}
-              onChange={(e) => {
-                const teamId = (e.target as HTMLInputElement).value
-                setValues((prev) => ({ ...prev, teamId }))
-              }}
+              onChange={(e) =>
+                setValues((prev) => ({
+                  ...prev,
+                  teamId: e.currentTarget.value,
+                }))
+              }
             />
-          </FormField>
+          </Field>
 
-          <FormField
+          <Field
             title="Deploy Hook URL"
             description={`Vercel Project: Settings → Git → "Deploy Hooks"`}
           >
@@ -127,50 +130,49 @@ const DeployDialogForm = ({
               type="text"
               inputMode="url"
               value={values.url}
-              onChange={(e) => {
-                const url = (e.target as HTMLInputElement).value
-                setValues((prev) => ({ ...prev, url }))
-              }}
+              onChange={(e) =>
+                setValues((prev) => ({ ...prev, url: e.currentTarget.value }))
+              }
             />
-          </FormField>
+          </Field>
 
           {hideAccessToken ? (
-            <FormField title="Access Token">
+            <Field title="Access Token">
               <Card padding={4} radius={3} tone="caution">
                 <Text>Access Token is hidden for security purposes.</Text>
               </Card>
-            </FormField>
+            </Field>
           ) : (
-            <FormField
+            <Field
               title="Access Token"
               description={`Vercel Personal Account: Account Settings → "Tokens"`}
             >
               <TextInput
                 type="text"
                 value={values.accessToken}
-                onChange={(e) => {
-                  const accessToken = (e.target as HTMLInputElement).value
-                  setValues((prev) => ({ ...prev, accessToken }))
-                }}
+                onChange={(e) =>
+                  setValues((prev) => ({
+                    ...prev,
+                    accessToken: e.currentTarget.value,
+                  }))
+                }
               />
-            </FormField>
+            </Field>
           )}
 
           {!hideDisableDeleteAction && (
-            <FormField>
+            <Field>
               <Card tone="critical" padding={3} radius={2} border>
                 <Flex align="center">
                   <Switch
                     id="disableDeleteAction"
                     style={{ display: 'block' }}
-                    onChange={(e) => {
-                      const isChecked = (e.target as HTMLInputElement).checked
-
+                    onChange={(e) =>
                       setValues((prev) => ({
                         ...prev,
-                        disableDeleteAction: isChecked,
+                        disableDeleteAction: e.currentTarget.checked,
                       }))
-                    }}
+                    }
                     checked={values.disableDeleteAction}
                   />
                   <Stack
@@ -188,13 +190,13 @@ const DeployDialogForm = ({
                     </Text>
 
                     <Text size={1} muted>
-                      Disables the "Delete" action in Production builds of the
-                      Studio.
+                      Disables the &quot;Delete&quot; action in Production
+                      builds of the Studio.
                     </Text>
                   </Stack>
                 </Flex>
               </Card>
-            </FormField>
+            </Field>
           )}
         </Stack>
       </Box>

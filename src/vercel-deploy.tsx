@@ -17,8 +17,9 @@ import {
 } from '@sanity/ui'
 import { buildTheme } from '@sanity/ui/theme'
 import { BoltIcon, CogIcon } from '@sanity/icons'
-import { FormField, useColorSchemeValue } from 'sanity'
+import { useColorSchemeValue } from 'sanity'
 
+import Field from './field'
 import { useClient } from './hook/useClient'
 import { useClientSubscription } from './hook/useClientSubscription'
 
@@ -68,7 +69,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
 
   // form field states
   const [pendingProject, setPendingProject] = useState<PendingProject>(
-    INITIAL_PENDING_PROJECT
+    INITIAL_PENDING_PROJECT,
   )
 
   // predefined project states
@@ -76,8 +77,9 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
   const { data: secrets, isLoading: isLoadingSecrets } =
     useClientSubscription<SanityVercelConfig>(VERCEL_DEPLOY_SECRETS_QUERY)
   const accessToken = secrets?.[0]?.accessToken
-  const missingAccessToken =
-    predefinedProjects?.length && !isLoadingSecrets && !accessToken
+  const missingAccessToken = Boolean(
+    predefinedProjects?.length && !isLoadingSecrets && !accessToken,
+  )
   const [pendingAccessToken, setPendingAccessToken] = useState('')
   const [isConfigOpen, setIsConfigOpen] = useState(false)
   const accessTokenFieldRef = useRef<HTMLInputElement>(null)
@@ -93,7 +95,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
         try {
           const team = await getTeamById(
             pendingProject.teamId,
-            pendingProject.accessToken
+            pendingProject.accessToken,
           )
 
           if (!team?.data?.id) {
@@ -122,7 +124,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
         const project = await getProjectById(
           pendingProject.projectId,
           pendingProject.accessToken,
-          pendingProject.teamId
+          pendingProject.teamId,
         )
 
         if (!project?.data?.id) {
@@ -158,19 +160,28 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
           name: vercelTeamName || undefined,
         },
         accessToken: pendingProject.accessToken,
-        disableDeleteAction: pendingProject.disableDeleteAction ? true : false,
-      }).then(() => {
-        toast.push({
-          status: 'success',
-          title: 'Success!',
-          description: `Created Deployment: ${pendingProject.name}`,
-        })
-        setIsNewProjectOpen(false)
-        setIsSubmitting(false)
-        setPendingProject(INITIAL_PENDING_PROJECT) // Reset the pending webhook state
+        disableDeleteAction: Boolean(pendingProject.disableDeleteAction),
       })
+        .then(() => {
+          toast.push({
+            status: 'success',
+            title: 'Success!',
+            description: `Created Deployment: ${pendingProject.name}`,
+          })
+          setIsNewProjectOpen(false)
+          setIsSubmitting(false)
+          setPendingProject(INITIAL_PENDING_PROJECT) // Reset the pending webhook state
+        })
+        .catch((err) => {
+          setIsSubmitting(false)
+          toast.push({
+            status: 'error',
+            title: 'Create Failed.',
+            description: `${err}`,
+          })
+        })
     },
-    [client]
+    [client, toast],
   )
 
   // Setup predefined Projects
@@ -184,7 +195,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
         ? new Set(deployments.map((p) => p.url))
         : new Set()
       const missingProjects = predefinedProjects.filter(
-        (project) => !existingUrls.has(project.url)
+        (project) => !existingUrls.has(project.url),
       )
 
       if (missingProjects.length) {
@@ -193,34 +204,45 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
           title: 'Adding predefined projects...',
         })
 
-        missingProjects.forEach(async (pendingProject) => {
-          onSubmit({ ...pendingProject, accessToken }, true)
-        })
+        await Promise.all(
+          missingProjects.map((pendingProject) =>
+            onSubmit({ ...pendingProject, accessToken }, true),
+          ),
+        )
       }
     },
-    [deployments, onSubmit]
+    [deployments, onSubmit, predefinedProjects, toast],
   )
 
   const onAddToken = useCallback(
     async (accessToken: string, initializeProjects?: boolean) => {
       setIsSubmitting(true)
 
-      saveVercelDeployAccessToken(client, accessToken).then(() => {
-        hasInitializedPredefinedProjects = false
-        setIsSubmitting(false)
-        setIsConfigOpen(false)
-        setPendingAccessToken('')
-        toast.push({
-          status: 'success',
-          title: 'Successfully updated Vercel Access Token',
-        })
+      saveVercelDeployAccessToken(client, accessToken)
+        .then(() => {
+          hasInitializedPredefinedProjects = false
+          setIsSubmitting(false)
+          setIsConfigOpen(false)
+          setPendingAccessToken('')
+          toast.push({
+            status: 'success',
+            title: 'Successfully updated Vercel Access Token',
+          })
 
-        if (initializeProjects) {
-          initializePredefinedProjects(accessToken)
-        }
-      })
+          if (initializeProjects) {
+            initializePredefinedProjects(accessToken)
+          }
+        })
+        .catch((err) => {
+          setIsSubmitting(false)
+          toast.push({
+            status: 'error',
+            title: 'Failed to save Access Token',
+            description: `${err}`,
+          })
+        })
     },
-    [client, initializePredefinedProjects]
+    [client, initializePredefinedProjects, toast],
   )
 
   // attempt to initialize predefined projects when accessToken is found
@@ -228,7 +250,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
     if (accessToken && !isLoading && !isLoadingSecrets) {
       initializePredefinedProjects(accessToken)
     }
-  }, [accessToken, isLoading, isLoadingSecrets])
+  }, [accessToken, isLoading, isLoadingSecrets, initializePredefinedProjects])
 
   // change focus on config dialog
   useEffect(() => {
@@ -289,7 +311,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
                     onClick={() => setIsNewProjectOpen(true)}
                   />
 
-                  {predefinedProjects?.length && (
+                  {predefinedProjects && predefinedProjects.length > 0 && (
                     <Button
                       icon={CogIcon}
                       onClick={() => setIsConfigOpen(true)}
@@ -303,9 +325,14 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
             </Card>
 
             <Card flex={1}>
-              <Grid as={'ul'} columns={[1, 1, 1, 2]} gap={3} padding={3}>
+              <Grid
+                as={'ul'}
+                gridTemplateColumns={[1, 1, 1, 2]}
+                gap={3}
+                padding={3}
+              >
                 {isLoading || isLoadingSecrets ? (
-                  <Card as={'li'} padding={4} column={[1, 2]}>
+                  <Card as={'li'} padding={4} gridColumn={[1, 2]}>
                     <Flex
                       direction="column"
                       align="center"
@@ -321,7 +348,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
                 ) : deployments?.length ? (
                   deployments.map((deployment) => {
                     const isLocked = predefinedProjects?.some(
-                      (project) => project.url === deployment.url
+                      (project) => project.url === deployment.url,
                     )
 
                     return (
@@ -342,7 +369,12 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
                     )
                   })
                 ) : (
-                  <Card as={'li'} padding={5} paddingTop={6} column={[1, 2]}>
+                  <Card
+                    as={'li'}
+                    padding={5}
+                    paddingTop={6}
+                    gridColumn={[1, 2]}
+                  >
                     <Flex direction="column" align="center" justify="center">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -456,7 +488,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
             width={1}
             footer={
               <Box padding={3}>
-                <Grid columns={accessToken ? 2 : 1} gap={3}>
+                <Grid gridTemplateColumns={accessToken ? 2 : 1} gap={3}>
                   {accessToken && (
                     <Button
                       padding={3}
@@ -475,7 +507,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
                     disabled={isSubmitting || !pendingAccessToken.trim()}
                     loading={isSubmitting}
                     onClick={() =>
-                      onAddToken(pendingAccessToken, accessToken ? true : false)
+                      onAddToken(pendingAccessToken, Boolean(accessToken))
                     }
                   />
                 </Grid>
@@ -484,7 +516,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
           >
             <Box padding={3}>
               <form noValidate>
-                <Stack space={3}>
+                <Stack gap={3}>
                   <Card
                     padding={4}
                     radius={3}
@@ -532,7 +564,7 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
                     </Flex>
                   </Card>
 
-                  <FormField
+                  <Field
                     title={
                       accessToken
                         ? 'New Vercel Access Token'
@@ -543,12 +575,11 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
                       ref={accessTokenFieldRef}
                       type="text"
                       value={pendingAccessToken}
-                      onChange={(e) => {
-                        const accessToken = (e.target as HTMLInputElement).value
-                        setPendingAccessToken(accessToken)
-                      }}
+                      onChange={(e) =>
+                        setPendingAccessToken(e.currentTarget.value)
+                      }
                     />
-                  </FormField>
+                  </Field>
                 </Stack>
               </form>
             </Box>

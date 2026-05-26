@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { Badge, Flex, Text } from '@sanity/ui'
+import { Badge, Flex } from '@sanity/ui'
 
 import type { BadgeTone, FlexJustify } from '@sanity/ui'
 
