@@ -575,9 +575,10 @@ const VercelDeploy = ({ tool }: VercelDeployProps) => {
                       ref={accessTokenFieldRef}
                       type="text"
                       value={pendingAccessToken}
-                      onChange={(e) =>
-                        setPendingAccessToken(e.currentTarget.value)
-                      }
+                      onChange={(e) => {
+                        const value = e.currentTarget.value
+                        setPendingAccessToken(value)
+                      }}
                     />
                   </Field>
                 </Stack>

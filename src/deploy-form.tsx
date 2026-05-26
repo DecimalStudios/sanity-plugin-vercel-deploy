@@ -84,9 +84,10 @@ const DeployDialogForm = ({
             <TextInput
               type="text"
               value={values.name}
-              onChange={(e) =>
-                setValues((prev) => ({ ...prev, name: e.currentTarget.value }))
-              }
+              onChange={(e) => {
+                const name = e.currentTarget.value
+                setValues((prev) => ({ ...prev, name }))
+              }}
             />
           </Field>
 
@@ -97,12 +98,10 @@ const DeployDialogForm = ({
             <TextInput
               type="text"
               value={values.projectId}
-              onChange={(e) =>
-                setValues((prev) => ({
-                  ...prev,
-                  projectId: e.currentTarget.value,
-                }))
-              }
+              onChange={(e) => {
+                const projectId = e.currentTarget.value
+                setValues((prev) => ({ ...prev, projectId }))
+              }}
             />
           </Field>
 
@@ -113,12 +112,10 @@ const DeployDialogForm = ({
             <TextInput
               type="text"
               value={values.teamId}
-              onChange={(e) =>
-                setValues((prev) => ({
-                  ...prev,
-                  teamId: e.currentTarget.value,
-                }))
-              }
+              onChange={(e) => {
+                const teamId = e.currentTarget.value
+                setValues((prev) => ({ ...prev, teamId }))
+              }}
             />
           </Field>
 
@@ -130,9 +127,10 @@ const DeployDialogForm = ({
               type="text"
               inputMode="url"
               value={values.url}
-              onChange={(e) =>
-                setValues((prev) => ({ ...prev, url: e.currentTarget.value }))
-              }
+              onChange={(e) => {
+                const url = e.currentTarget.value
+                setValues((prev) => ({ ...prev, url }))
+              }}
             />
           </Field>
 
@@ -150,12 +148,10 @@ const DeployDialogForm = ({
               <TextInput
                 type="text"
                 value={values.accessToken}
-                onChange={(e) =>
-                  setValues((prev) => ({
-                    ...prev,
-                    accessToken: e.currentTarget.value,
-                  }))
-                }
+                onChange={(e) => {
+                  const accessToken = e.currentTarget.value
+                  setValues((prev) => ({ ...prev, accessToken }))
+                }}
               />
             </Field>
           )}
@@ -167,12 +163,10 @@ const DeployDialogForm = ({
                   <Switch
                     id="disableDeleteAction"
                     style={{ display: 'block' }}
-                    onChange={(e) =>
-                      setValues((prev) => ({
-                        ...prev,
-                        disableDeleteAction: e.currentTarget.checked,
-                      }))
-                    }
+                    onChange={(e) => {
+                      const disableDeleteAction = e.currentTarget.checked
+                      setValues((prev) => ({ ...prev, disableDeleteAction }))
+                    }}
                     checked={values.disableDeleteAction}
                   />
                   <Stack
