@@ -75,7 +75,7 @@
     "@sanity/browserslist-config": "^1.0.5",
     "@sanity/eslint-config-studio": "^6.0.0",
     "@sanity/pkg-utils": "^10.5.0",
-    "@sanity/plugin-kit": "^4.0.20",
+    "@sanity/plugin-kit": "^10.0.2",
     "@types/react": "^19.2.15",
     "@typescript-eslint/eslint-plugin": "^8.60.0",
     "@typescript-eslint/parser": "^8.60.0",
